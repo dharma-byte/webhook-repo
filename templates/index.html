@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GitHub Activity</title>
+    <script>
+        async function loadEvents() {
+            const res = await fetch("/events");
+            const events = await res.json();
+            const container = document.getElementById("feed");
+            container.innerHTML = "";
+
+            events.forEach(e => {
+                const date = new Date(e.timestamp).toUTCString();
+                let text = "";
+
+                if (e.action === "PUSH")
+                    text = `${e.author} pushed to ${e.to_branch} on ${date}`;
+                else if (e.action === "PULL_REQUEST")
+                    text = `${e.author} submitted a pull request from ${e.from_branch} to ${e.to_branch} on ${date}`;
+                else if (e.action === "MERGE")
+                    text = `${e.author} merged branch ${e.from_branch} to ${e.to_branch} on ${date}`;
+
+                const p = document.createElement("p");
+                p.innerText = text;
+                container.appendChild(p);
+            });
+        }
+
+        setInterval(loadEvents, 15000);
+        window.onload = loadEvents;
+    </script>
+</head>
+<body>
+    <h2>Latest Repo Activity</h2>
+    <div id="feed"></div>
+</body>
+</html>
